@@ -18,9 +18,9 @@ export function Register() {
     e.preventDefault();
     setLoading(true);
     try {
-      await signUp({ email, password, displayName });
+      const created = await signUp({ email, password, displayName });
       toast.success('Account created. You are now signed in.');
-      navigate('/account');
+      navigate(created.isAdmin ? '/admin' : '/account');
     } catch (error: any) {
       toast.error(error.message || 'Failed to create account');
     } finally {

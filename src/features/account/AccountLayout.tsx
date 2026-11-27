@@ -7,7 +7,8 @@ import {
   Heart, 
   MapPin, 
   User, 
-  LogOut
+  LogOut,
+  LayoutDashboard
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -25,7 +26,11 @@ export function AccountLayout({ children }: AccountLayoutProps) {
     { label: 'Orders', path: '/account/orders', icon: ShoppingBag },
     { label: 'Wishlist', path: '/account/wishlist', icon: Heart },
     { label: 'Addresses', path: '/account/addresses', icon: MapPin },
+    ...(user?.isAdmin ? [{ label: 'Manage Store', path: '/admin', icon: LayoutDashboard }] : []),
   ];
+
+  const isActive = (path: string) =>
+    path === '/admin' ? location.pathname.startsWith('/admin') : location.pathname === path;
 
   return (
     <div className="container mx-auto px-4 py-32 lg:px-8">
@@ -46,7 +51,7 @@ export function AccountLayout({ children }: AccountLayoutProps) {
                 to={item.path}
                 className={cn(
                   "flex items-center space-x-3 px-4 py-3 text-sm font-medium transition-colors border-b-2 lg:border-b-0 lg:border-l-2 whitespace-nowrap",
-                  location.pathname === item.path
+                  isActive(item.path)
                     ? "border-accent text-foreground bg-accent/5"
                     : "border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                 )}

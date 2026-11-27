@@ -6,8 +6,8 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (redirectUrl?: string) => void;
-  signUp: (data: { email: string; password: string; displayName: string }) => Promise<void>;
-  signIn: (email: string, pass: string) => Promise<void>;
+  signUp: (data: { email: string; password: string; displayName: string }) => Promise<StoreUser>;
+  signIn: (email: string, pass: string) => Promise<StoreUser>;
   logout: () => void;
 }
 
@@ -35,12 +35,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = (redirectUrl?: string) => storeApi.auth.login(redirectUrl);
-  const signUp = async (data: { email: string; password: string; displayName: string }) => {
-    await storeApi.auth.signUp(data);
-  };
-  const signIn = async (email: string, pass: string) => {
-    await storeApi.auth.signInWithEmail(email, pass);
-  };
+  const signUp = async (data: { email: string; password: string; displayName: string }) =>
+    storeApi.auth.signUp(data);
+  const signIn = async (email: string, pass: string) =>
+    storeApi.auth.signInWithEmail(email, pass);
   const logout = () => storeApi.auth.signOut();
 
   return (

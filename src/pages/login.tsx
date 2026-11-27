@@ -17,17 +17,17 @@ export function Login() {
 
   const statePath = (location.state as any)?.from?.pathname;
   const requestedPath = searchParams.get('redirectTo');
-  const from = requestedPath?.startsWith('/') && !requestedPath.startsWith('//')
+  const requestedTarget = requestedPath?.startsWith('/') && !requestedPath.startsWith('//')
     ? requestedPath
-    : statePath || '/account';
+    : statePath;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await signIn(email, password);
+      const signedIn = await signIn(email, password);
       toast.success('Logged in successfully');
-      navigate(from, { replace: true });
+      navigate(requestedTarget || (signedIn.isAdmin ? '/admin' : '/account'), { replace: true });
     } catch (error: any) {
       toast.error(error.message || 'Failed to login');
     } finally {
