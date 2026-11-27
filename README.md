@@ -14,9 +14,18 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5000](http://localhost:5000). The development command starts the Vite frontend and Express API together. SQLite creates and seeds `data/store.sqlite` on the first API start.
+Keep that terminal open while developing; the command runs the Vite frontend and Express API together, and pressing Ctrl+C stops both. Open [http://localhost:5000](http://localhost:5000) in your browser. SQLite creates and seeds `data/store.sqlite` on the first API start.
 
 On Windows PowerShell, if the `npm` command is blocked by script execution policy, use `npm.cmd install` and `npm.cmd run dev` instead.
+
+If `npm run dev` reports that `concurrently` is not recognized, install the locked project dependencies from the repository root, then start the app:
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+`concurrently` is installed with the project dependencies. Do not run `node run.js`; this project starts through its npm scripts.
 
 Create an account to add products to your cart. The store owner has verified the built-in catalog's product photos and per-size quantities as actual inventory. On its first startup after this update, the API promotes those products to active inventory and switches the persisted store mode to live. `STORE_MODE=preview` remains an explicit override for sandbox testing. Preview demo orders do not represent real orders or payments and do not change stock. Live checkout never accepts products marked as samples.
 
