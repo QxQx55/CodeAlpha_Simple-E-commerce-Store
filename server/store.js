@@ -133,11 +133,11 @@ export function initializeDatabase() {
   `);
   const updateSeededProductImage = db.prepare(`
     UPDATE products SET imageUrl = @imageUrl
-    WHERE id = @id AND (imageUrl = @legacyImageUrl OR id LIKE 'demo_%')
+    WHERE id = @id AND (imageUrl = @legacyImageUrl OR id LIKE 'demo_%' OR imageUrl LIKE '/images/products/%')
   `);
   const updateSeededVariantImages = db.prepare(`
     UPDATE productVariants SET imageUrls = @imageUrls
-    WHERE productId = @id AND (imageUrls = @legacyImageUrls OR productId LIKE 'demo_%')
+    WHERE productId = @id AND (imageUrls = @legacyImageUrls OR productId LIKE 'demo_%' OR imageUrls LIKE '%/images/products/%')
   `);
   const seed = db.transaction(() => {
     db.prepare('INSERT OR IGNORE INTO storeSettings (key, value) VALUES (?, ?)')

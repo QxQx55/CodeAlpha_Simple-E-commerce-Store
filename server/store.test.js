@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
+import { products as seededProducts } from './seed.js';
+import { productPhotoCatalog } from './product-photo-catalog.js';
 
 const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'wende-store-test-'));
 process.env.DB_PATH = path.join(temporaryDirectory, 'store.sqlite');
@@ -134,6 +136,31 @@ test('promotes the owner-verified seeded catalog to live inventory on startup', 
   } finally {
     process.env.STORE_MODE = originalStoreMode;
     db.prepare('UPDATE products SET isSample = 0, active = ? WHERE id = ?').run('1', seededProductId);
+  }
+});
+
+test('refreshes legacy seeded photos while preserving custom product image URLs', () => {
+  const seededProduct = seededProducts.find((product) => product.id === 'hab_1');
+  const productId = seededProduct.id;
+  const legacyImageUrl = '/images/products/ethiopian-traditional-man.jpg';
+
+  try {
+    db.prepare('UPDATE products SET imageUrl = ? WHERE id = ?').run(legacyImageUrl, productId);
+    db.prepare('UPDATE productVariants SET imageUrls = ? WHERE productId = ?')
+      .run(JSON.stringify([legacyImageUrl]), productId);
+    initializeDatabase();
+
+    assert.equal(db.prepare('SELECT imageUrl FROM products WHERE id = ?').get(productId).imageUrl, seededProduct.imageUrl);
+    assert.ok(db.prepare('SELECT imageUrls FROM productVariants WHERE productId = ?').all(productId)
+      .every((variant) => variant.imageUrls === JSON.stringify([seededProduct.imageUrl])));
+
+    db.prepare('UPDATE products SET imageUrl = ? WHERE id = ?').run('https://example.com/custom-product.jpg', productId);
+    initializeDatabase();
+    assert.equal(db.prepare('SELECT imageUrl FROM products WHERE id = ?').get(productId).imageUrl, 'https://example.com/custom-product.jpg');
+  } finally {
+    db.prepare('UPDATE products SET imageUrl = ? WHERE id = ?').run(seededProduct.imageUrl, productId);
+    db.prepare('UPDATE productVariants SET imageUrls = ? WHERE productId = ?')
+      .run(JSON.stringify([seededProduct.imageUrl]), productId);
   }
 });
 
@@ -629,13 +656,9 @@ test('sets security headers and limits repeated sign-in attempts', async () => {
   assert.ok(Number(throttledResponse.headers.get('retry-after')) > 0);
 });
 
-test('seeds at least ten category-matched products into every active category', async () => {
-  const [categories, products] = await Promise.all([
-    request('/api/collections?limit=200'),
-    request('/api/products?limit=200'),
-  ]);
+test('seeds 50 category-matched products with unique product photos into every active category', async () => {
+  const categories = await request('/api/collections?limit=200');
   assert.equal(categories.response.status, 200);
-  assert.equal(products.response.status, 200);
   const categoryNamePrefixes = {
     Men: ["Men's"],
     Women: ["Women's"],
@@ -646,26 +669,35 @@ test('seeds at least ten category-matched products into every active category', 
     Outerwear: ['Outerwear -'],
     Activewear: ['Activewear -'],
   };
-  for (const category of categories.body) {
-    const categoryProducts = products.body.filter((product) => product.collectionId === category.id);
-    assert.ok(categoryProducts.length >= 10, `expected at least ten products in ${category.name}, got ${categoryProducts.length}`);
+  const seededProductIds = new Set(seededProducts.map((product) => product.id));
+  const seededProductsByCategory = await Promise.all(categories.body.map(async (category) => {
+    const result = await request(`/api/products?limit=200&where=${encodeURIComponent(JSON.stringify({ collectionId: category.id }))}`);
+    assert.equal(result.response.status, 200);
+    return [category, result.body.filter((product) => seededProductIds.has(product.id))];
+  }));
+  const catalogProducts = seededProductsByCategory.flatMap(([, categoryProducts]) => categoryProducts);
+
+  for (const [category, categoryProducts] of seededProductsByCategory) {
+    assert.equal(categoryProducts.length, 50, `expected 50 products in ${category.name}, got ${categoryProducts.length}`);
     const expectedPrefixes = categoryNamePrefixes[category.name];
     assert.ok(expectedPrefixes, `missing product-name rule for ${category.name}`);
     const matchingProducts = categoryProducts.filter((product) => expectedPrefixes.some((prefix) => product.name.startsWith(prefix)));
-    assert.ok(matchingProducts.length >= 8, `expected category-matched demo products in ${category.name}`);
+    assert.ok(matchingProducts.length >= 8, `expected category-matched products in ${category.name}`);
   }
-  const imageUrls = products.body.map((product) => product.imageUrl);
-  const nonLocalImages = imageUrls.filter((imageUrl) => !/^\/images\/products\/[a-z0-9-]+\.jpg$/.test(imageUrl));
-  assert.deepEqual(nonLocalImages, [], 'sample products should use locally stored photos');
-  for (const category of categories.body) {
-    const categoryImageUrls = new Set(
-      products.body
-        .filter((product) => product.collectionId === category.id)
-        .map((product) => product.imageUrl),
-    );
-    assert.ok(categoryImageUrls.size >= 2, `expected multiple relevant photos in ${category.name}`);
-  }
-  const names = products.body.map((product) => product.name.trim().toLowerCase());
+  assert.equal(catalogProducts.length, seededProducts.length);
+  const invalidImages = catalogProducts.filter((product) => !/^https:\/\/images\.unsplash\.com\/photo-[a-z0-9-]+\?/.test(product.imageUrl));
+  assert.deepEqual(invalidImages, [], 'seeded products should use direct Unsplash product photo URLs');
+  const imageUrls = catalogProducts.map((product) => product.imageUrl);
+  assert.equal(new Set(imageUrls).size, imageUrls.length, 'every seeded product must use a unique photo URL');
+  const photoEntries = Object.values(productPhotoCatalog).flat();
+  assert.equal(photoEntries.length, 400);
+  assert.equal(new Set(photoEntries.map((photo) => photo.id)).size, 400);
+  assert.deepEqual(
+    photoEntries.filter((photo) => /\b(man|woman|person|people|model|portrait|wearing)\b/i.test(photo.alt)),
+    [],
+    'product photo descriptions should not focus on people',
+  );
+  const names = catalogProducts.map((product) => product.name.trim().toLowerCase());
   assert.equal(new Set(names).size, names.length, 'product names must be unique');
 });
 

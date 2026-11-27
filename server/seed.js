@@ -1,49 +1,9 @@
-const productImages = {
-  coll_men: ['/images/products/men-model.jpg', '/images/products/men-editorial.jpg', '/images/products/men-flatlay.jpg'],
-  coll_women: ['/images/products/women-dress-floral.jpg', '/images/products/women-dress-red.jpg', '/images/products/women-apparel-rack.jpg'],
-  coll_kids: ['/images/products/kids-model.jpg', '/images/products/kids-apparel-rack.jpg'],
-  coll_shoes: ['/images/products/shoes-derby.jpg', '/images/products/shoes-sneaker.jpg', '/images/products/shoes-fashion.jpg'],
-  coll_traditional: ['/images/products/ethiopian-traditional-man.jpg', '/images/products/ethiopian-traditional-woman.jpg', '/images/products/ethiopian-traditional-kids.jpg', '/images/products/ethiopian-garment-detail.jpg'],
-  coll_accessories: ['/images/products/accessories-flatlay.jpg', '/images/products/accessories-watch.jpg', '/images/products/accessories-bag.jpg'],
-  coll_outerwear: ['/images/products/outerwear-editorial.jpg', '/images/products/outerwear-coat.jpg', '/images/products/outerwear-jacket.jpg'],
-  coll_activewear: ['/images/products/activewear-training.jpg', '/images/products/activewear-leggings.jpg', '/images/products/activewear-runner.jpg'],
-};
+import { productPhotoCatalog } from './product-photo-catalog.js';
 
-function getProductImage(collectionId, name, gender, index) {
-  if (collectionId === 'coll_traditional') {
-    if (gender === 'men') return productImages.coll_traditional[0];
-    if (gender === 'women') return productImages.coll_traditional[1];
-    if (gender === 'kids') return productImages.coll_traditional[2];
-    return productImages.coll_traditional[3];
-  }
-
-  const images = productImages[collectionId];
-  if (!images) throw new Error(`Missing product image mapping for ${collectionId}`);
-  const normalizedName = name.toLowerCase();
-
-  if (collectionId === 'coll_men') {
-    if (/pant|jean|chino|short/.test(normalizedName)) return productImages.coll_men[2];
-    if (/jacket|coat|overshirt/.test(normalizedName)) return productImages.coll_men[1];
-  } else if (collectionId === 'coll_shoes') {
-    if (/derby|loafer|boot|formal/.test(normalizedName)) return productImages.coll_shoes[0];
-    if (/sneaker|runner|trainer|canvas|running/.test(normalizedName)) return productImages.coll_shoes[1];
-  } else if (collectionId === 'coll_accessories') {
-    if (/watch|chronograph/.test(normalizedName)) return productImages.coll_accessories[1];
-    if (/bag|tote/.test(normalizedName)) return productImages.coll_accessories[2];
-  } else if (collectionId === 'coll_outerwear') {
-    if (/coat|overcoat/.test(normalizedName)) return productImages.coll_outerwear[1];
-    if (/jacket|raincoat/.test(normalizedName)) return productImages.coll_outerwear[2];
-  } else if (collectionId === 'coll_activewear') {
-    if (/legging|tight/.test(normalizedName)) return productImages.coll_activewear[1];
-    if (/run|short/.test(normalizedName)) return productImages.coll_activewear[2];
-  } else if (collectionId === 'coll_women') {
-    if (/rack/.test(normalizedName)) return productImages.coll_women[2];
-    if (/dress|skirt/.test(normalizedName)) return productImages.coll_women[0];
-  } else if (collectionId === 'coll_kids' && /dress|jacket|coat/.test(normalizedName)) {
-    return productImages.coll_kids[1];
-  }
-
-  return images[index % images.length];
+function getProductImage(collectionId, index) {
+  const photo = productPhotoCatalog[collectionId]?.[index];
+  if (!photo) throw new Error(`Missing product photo ${index + 1} for ${collectionId}`);
+  return `https://images.unsplash.com/${photo.id}?auto=format&fit=crop&w=900&q=80`;
 }
 
 export const legacyCollectionImageUrls = {
@@ -263,11 +223,128 @@ const categoryDemoRecords = Object.entries(demoProductsByCollection).flatMap(([c
   ]);
 });
 
+const generatedProductOptions = {
+  coll_men: {
+    titlePrefix: "Men's",
+    styles: ['Classic', 'Relaxed', 'Textured', 'Lightweight', 'Tailored', 'Essential'],
+    items: ['Cotton Oxford Shirt', 'Crewneck T-Shirt', 'Knit Polo', 'Chino Trousers', 'Straight-Leg Jeans', 'Cotton Hoodie', 'Knit Sweater', 'Linen Shorts', 'Button-Down Shirt', 'Utility Overshirt', 'Jogger Pants', 'Canvas Jacket'].map((name) => ({ name, gender: 'men' })),
+    basePrice: 1400,
+    purpose: 'versatile everyday wear',
+  },
+  coll_women: {
+    titlePrefix: "Women's",
+    styles: ['Classic', 'Relaxed', 'Flowing', 'Lightweight', 'Textured', 'Tailored'],
+    items: ['Cotton Blouse', 'Midi Dress', 'Pleated Skirt', 'Linen Trousers', 'Knit Cardigan', 'Ribbed Tank Top', 'Wrap Dress', 'Cotton Shirt', 'Ankle Pants', 'Knit Sweater', 'Wide-Leg Trousers', 'Jumpsuit'].map((name) => ({ name, gender: 'women' })),
+    basePrice: 1500,
+    purpose: 'comfortable everyday styling',
+  },
+  coll_kids: {
+    titlePrefix: 'Kids',
+    styles: ['Cozy', 'Colorful', 'Soft Cotton', 'Everyday', 'Playful', 'Lightweight'],
+    items: ['Cotton T-Shirt', 'Jogger Set', 'Hooded Jacket', 'Denim Overalls', 'Pajama Set', 'Cotton Leggings', 'Knit Cardigan', 'Crewneck Sweatshirt', 'Rain Jacket', 'Polo Shirt', 'Shorts Set', 'Cotton Dress'].map((name) => ({ name, gender: 'kids' })),
+    basePrice: 650,
+    purpose: 'comfortable play and everyday wear',
+  },
+  coll_shoes: {
+    titlePrefix: 'Shoes -',
+    styles: ['Everyday', 'Classic', 'Lightweight', 'Cushioned', 'Minimal', 'Flexible'],
+    items: ['Leather Loafers', 'Running Sneakers', 'Ankle Boots', 'Walking Trainers', 'Leather Sandals', 'Canvas Slip-Ons', 'Court Sneakers', 'House Slides', 'Trail Sneakers', 'Derby Shoes', 'Oxford Shoes', 'Mary Jane Flats'].map((name) => ({ name, gender: 'unisex' })),
+    basePrice: 1600,
+    purpose: 'comfortable steps and everyday outfits',
+  },
+  coll_traditional: {
+    titlePrefix: 'Traditional Wear -',
+    styles: ['Handwoven', 'Embroidered', 'Heritage', 'Cotton', 'Festive', 'Modern'],
+    items: [
+      { name: 'Habesha Scarf', gender: 'unisex' },
+      { name: 'Tilf Cotton Shirt', gender: 'men' },
+      { name: 'Tibeb Shawl', gender: 'women' },
+      { name: 'Cotton Wrap', gender: 'women' },
+      { name: 'Woven Sash', gender: 'unisex' },
+      { name: 'Habesha Tunic', gender: 'men' },
+      { name: 'Traditional Dress', gender: 'women' },
+      { name: 'Embroidered Kids Shirt', gender: 'kids' },
+      { name: 'Woven Cotton Top', gender: 'women' },
+      { name: 'Tilf Trim Vest', gender: 'unisex' },
+      { name: 'Handwoven Shoulder Wrap', gender: 'unisex' },
+      { name: 'Cotton Celebration Gown', gender: 'women' },
+    ],
+    basePrice: 1250,
+    purpose: 'heritage-inspired occasions and everyday styling',
+  },
+  coll_accessories: {
+    titlePrefix: 'Accessories -',
+    styles: ['Woven', 'Minimal', 'Classic', 'Beaded', 'Everyday', 'Structured'],
+    items: ['Tote Bag', 'Leather Wallet', 'Canvas Belt', 'Heritage Necklace', 'Crossbody Bag', 'Cotton Scarf', 'Bucket Hat', 'Sunglasses', 'Travel Tote', 'Leather Bracelet', 'Chronograph Watch', 'Leather Card Holder'].map((name) => ({ name, gender: 'unisex' })),
+    basePrice: 750,
+    purpose: 'practical finishing touches for daily outfits',
+  },
+  coll_outerwear: {
+    titlePrefix: 'Outerwear -',
+    styles: ['Everyday', 'Lightweight', 'Quilted', 'Classic', 'Relaxed', 'Soft Fleece'],
+    items: ['Denim Jacket', 'Hooded Raincoat', 'Quilted Vest', 'Wool Blend Coat', 'Utility Overshirt', 'Zip-Up Windbreaker', 'Fleece-Lined Parka', 'Cropped Jacket', 'Bomber Jacket', 'Trench Coat', 'Puffer Jacket', 'Water-Resistant Shell'].map((name) => ({ name, gender: name === 'Cropped Jacket' ? 'women' : 'unisex' })),
+    basePrice: 2300,
+    purpose: 'versatile layering through changing weather',
+  },
+  coll_activewear: {
+    titlePrefix: 'Activewear -',
+    styles: ['Breathable', 'Everyday', 'Lightweight', 'Supportive', 'Performance', 'Quick-Dry'],
+    items: ['Training T-Shirt', 'Stretch Leggings', 'Running Shorts', 'Training Hoodie', 'Sports Bra', 'Performance Joggers', 'Quick-Dry Polo', 'Cycling Tights', 'Yoga Set', 'Running Jersey', 'Cross-Training Tank', 'Track Jacket'].map((name) => ({ name, gender: name === 'Sports Bra' || name === 'Stretch Leggings' || name === 'Yoga Set' ? 'women' : 'unisex' })),
+    basePrice: 950,
+    purpose: 'comfortable movement, training, and recovery',
+  },
+};
+
+const existingProductRecords = [...productRecords, ...categoryDemoRecords];
+const generatedCategoryDemoRecords = collections.flatMap(({ id: collectionId }) => {
+  const collectionSlug = collectionId.replace('coll_', '');
+  const options = generatedProductOptions[collectionId];
+  const currentRecords = existingProductRecords.filter((record) => record[6] === collectionId);
+  const countToAdd = Math.max(0, 50 - currentRecords.length);
+  if (!countToAdd) return [];
+  if (!options) throw new Error(`Missing demo product options for ${collectionId}`);
+
+  const existingSlugs = new Set(existingProductRecords.map((record) => record[2]));
+  const existingNames = new Set(existingProductRecords.map((record) => record[1].trim().toLowerCase()));
+  const suffix = `demo_${collectionSlug}_`;
+  const nextIdNumber = Math.max(0, ...currentRecords
+    .map((record) => record[0].startsWith(suffix) ? Number(record[0].slice(suffix.length)) : 0)) + 1;
+  const records = [];
+  let nextId = nextIdNumber;
+
+  for (const [styleIndex, style] of options.styles.entries()) {
+    for (const [itemIndex, item] of options.items.entries()) {
+      if (records.length >= countToAdd) break;
+      const name = `${options.titlePrefix} ${style} ${item.name}`;
+      const slug = name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const normalizedName = name.trim().toLowerCase();
+      if (existingSlugs.has(slug) || existingNames.has(normalizedName)) continue;
+      existingSlugs.add(slug);
+      existingNames.add(normalizedName);
+      records.push([
+        `${suffix}${nextId++}`,
+        name,
+        slug,
+        options.basePrice + itemIndex * 150 + styleIndex * 100,
+        `${style} ${item.name.toLowerCase()} designed for ${options.purpose}.`,
+        `https://picsum.photos/seed/wende-${slug}/800/1000`,
+        collectionId,
+        item.gender,
+      ]);
+    }
+  }
+
+  if (records.length !== countToAdd) {
+    throw new Error(`Expected ${countToAdd} more demo products for ${collectionId}, generated ${records.length}`);
+  }
+  return records;
+});
+
 const imageIndexes = new Map();
-export const products = [...productRecords, ...categoryDemoRecords].map(([id, name, slug, basePrice, description, legacyImageUrl, collectionId, gender]) => {
+export const products = [...existingProductRecords, ...generatedCategoryDemoRecords].map(([id, name, slug, basePrice, description, legacyImageUrl, collectionId, gender]) => {
   const index = imageIndexes.get(collectionId) || 0;
   imageIndexes.set(collectionId, index + 1);
-  const imageUrl = getProductImage(collectionId, name, gender, index);
+  const imageUrl = getProductImage(collectionId, index);
   legacyProductImageUrls.set(id, legacyImageUrl);
   return {
     id,

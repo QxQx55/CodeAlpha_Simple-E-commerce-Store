@@ -28,6 +28,10 @@ The store owner has confirmed that the sourced images used by the built-in catal
 | `products/activewear-leggings.jpg` | `1506629082955-511b1aa562c8` |
 | `products/activewear-runner.jpg` | `1633707236776-1188a396f223` |
 
+## Remote product catalog
+
+The 400 seeded products use 400 distinct direct image URLs from Unsplash. Photos were selected from category-specific product, flat-lay, and still-life searches, excluding results whose descriptions focused on people. Photo IDs, image descriptions, and search categories are recorded in [product-photo-catalog.js](../../server/product-photo-catalog.js). The images are used under the [Unsplash License](https://unsplash.com/license).
+
 ## Wikimedia Commons
 
 | Local file | Work and creator | License and source |
