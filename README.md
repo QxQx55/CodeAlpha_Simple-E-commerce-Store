@@ -1,4 +1,4 @@
-# Wende Brand Store
+# CodeAlpha_Simple E-commerce Store
 
 A responsive fashion storefront built with React, TypeScript, and Vite. Its Express API uses SQLite for the product catalog, customer accounts, carts, wishlists, and orders.
 
