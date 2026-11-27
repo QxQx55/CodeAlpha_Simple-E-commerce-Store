@@ -496,7 +496,7 @@ function createApp() {
       let appUrl;
       if (paymentMethod === 'chapa') {
         const publicAppUrl = process.env.PUBLIC_APP_URL
-          || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3000');
+          || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5000');
         try {
           appUrl = new URL(publicAppUrl);
         } catch {
